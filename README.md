@@ -2,27 +2,48 @@
 
 **Plan smarter. Stay organized. Get things done.**
 
-TaskFlow is a single-user task management application built with the MERN stack. It helps students and professionals organize work, track deadlines, prioritize tasks, and review their progress through an interactive dashboard.
+TaskFlow is a single-user task management application built using the MERN stack. It helps students and professionals organize their work, manage priorities, track deadlines, and monitor task progress through an interactive dashboard.
 
-## Features
+## 1. Problem Statement
 
-- Dashboard with task totals, completed, in-progress, and overdue counts.
-- Create, read, update, and delete tasks, with quick status updates.
-- Task title, description, category, priority, status, due date, and tags.
-- Tag validation with up to 10 tags per task and 24 characters per tag.
-- Debounced search across title, description, and tags.
-- Filter by status, priority, and category, with synchronized sidebar navigation.
-- Sort by creation date, due date, and priority.
-- Server-backed pagination (20 tasks per page in the dashboard UI).
-- Productivity progress visualization using a donut chart.
-- Notifications popover showing overdue and in-progress summaries.
-- Help and Tips dialog.
+Managing multiple tasks, priorities, and deadlines can become difficult without a structured system. TaskFlow provides a centralized workspace where users can create, organize, update, and track tasks while monitoring their overall progress.
+
+## 2. Features
+
+### Task Management
+- Create, view, edit, and delete tasks.
+- Update task status using quick status controls.
+- Add task titles, descriptions, categories, priorities, due dates, and tags.
+- Validate task tags, allowing up to 10 tags per task and 24 characters per tag.
+
+### Search, Filtering, and Sorting
+- Debounced, case-insensitive search across task titles, descriptions, and tags.
+- Filter tasks by status, priority, and category.
+- Synchronized sidebar navigation and task filters.
+- Sort tasks by creation date, due date, and priority.
+- Server-backed pagination, with 20 tasks per page in the dashboard.
+
+### Dashboard and Productivity Tracking
+- View total, completed, in-progress, and overdue task counts.
+- Visualize task progress using a donut chart.
+- View overdue and in-progress task summaries through the notifications popover.
+- Handle empty states when no tasks are available.
+
+### User Interface
 - Responsive desktop, tablet, and mobile layouts.
-- API validation, mass-assignment protection, JSON error handling, and loading and empty states.
-- Database-aware health reporting.
-- Keyboard support for dialogs, including Escape to close.
+- Loading, error, and empty states.
+- Help and Tips dialog.
+- Keyboard support for dialog dismissal using Escape.
 
-## Technology Stack
+### Backend and Data Management
+- RESTful API endpoints.
+- MongoDB persistence using Mongoose.
+- Request validation and mass-assignment protection.
+- Centralized JSON error handling.
+- Database-aware health reporting.
+- Security headers and configurable CORS.
+
+## 3. Technology Stack
 
 | Category | Technologies |
 |---|---|
@@ -32,34 +53,36 @@ TaskFlow is a single-user task management application built with the MERN stack.
 | Database | MongoDB |
 | ODM | Mongoose |
 | API Communication | Axios, REST APIs |
-| Visualization | Recharts |
+| Charts | Recharts |
 | Icons | Lucide React |
 | Date Handling | date-fns |
 | Testing | Node.js built-in test runner, Supertest, mongodb-memory-server |
 | Development Tools | Visual Studio Code, Code0, Git, GitHub |
 
-## Architecture
+## 4. Application Architecture
 
-TaskFlow follows a client-server architecture. The React frontend communicates with the Express backend through REST APIs. The backend handles request validation, business logic, and database operations using Mongoose.
+TaskFlow follows a client-server architecture.
+
+The React frontend communicates with the Express backend through REST APIs. The backend handles incoming requests, validates data, executes application logic, and interacts with MongoDB through Mongoose.
 
 ```text
-                    TASKFLOW
-                       |
-             +---------+---------+
-             |                   |
-          FRONTEND             BACKEND
-             |                   |
-       React + Vite           Node.js
-             |                   |
-           Axios             Express.js
-             |                   |
-             +---- REST API -----+
-                                 |
-                            Controllers
-                                 |
-                              Mongoose
-                                 |
-                              MongoDB
+                       TASKFLOW
+                          |
+              +-----------+-----------+
+              |                       |
+           FRONTEND                 BACKEND
+              |                       |
+         React + Vite              Node.js
+              |                       |
+            Axios                 Express.js
+              |                       |
+              +------ REST API -------+
+                                      |
+                                  Controllers
+                                      |
+                                   Mongoose
+                                      |
+                                   MongoDB
 ```
 
 ### Project Structure
@@ -76,7 +99,6 @@ TaskFlow/
 │   │   │   └── useDialogFocus.js
 │   │   ├── services/
 │   │   ├── utils/
-│   │   │   └── dueDate.js
 │   │   ├── App.jsx
 │   │   └── styles.css
 │   └── test/
@@ -89,6 +111,7 @@ TaskFlow/
 │   ├── routes/
 │   ├── test/
 │   ├── testHelpers/
+│   ├── utils/
 │   ├── app.js
 │   └── server.js
 │
@@ -104,25 +127,27 @@ TaskFlow/
 └── README.md
 ```
 
-## Prerequisites
+## 5. Prerequisites
+
+Install the following before running the application:
 
 - Node.js 20.19+ or 22.12+
 - npm
 - MongoDB Atlas account or a local MongoDB server
 - Git
 
-## Installation and Setup
+## 6. Installation and Setup
 
-### 1. Clone the repository
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/KavyaD11/TaskFlow.git
 cd TaskFlow
 ```
 
-### 2. Install dependencies
+### Step 2: Install dependencies
 
-Install root tooling:
+Install root development dependencies:
 
 ```bash
 npm install
@@ -134,9 +159,11 @@ Install frontend and backend dependencies:
 npm run install:all
 ```
 
-### 3. Configure environment variables
+### Step 3: Configure environment variables
 
 Create `server/.env` using `server/.env.example`.
+
+Configure the following variables:
 
 ```env
 MONGODB_URI=your_mongodb_connection_string
@@ -145,17 +172,17 @@ CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 ```
 
-Optionally, copy `client/.env.example` to `client/.env` if your API runs at a different URL from the default.
+The frontend uses the default backend API URL unless configured otherwise. If a different API URL is required, configure it using the variable documented in `client/.env.example`.
 
 Never commit real database credentials or production secrets.
 
-### 4. Start the backend
+### Step 4: Start the backend
 
 ```bash
 npm run dev --prefix server
 ```
 
-### 5. Start the frontend
+### Step 5: Start the frontend
 
 Open another terminal:
 
@@ -163,38 +190,42 @@ Open another terminal:
 npm run dev --prefix client
 ```
 
-Alternatively, use the root development script if configured:
+Alternatively, use the root development command:
 
 ```bash
 npm run dev
 ```
 
-### 6. Open the application
+### Step 6: Open the application
 
 Visit:
 
 http://localhost:5173
 
-The backend connects to MongoDB before it starts listening. If the database connection is missing, invalid, or unavailable, the server exits with a startup error.
+The backend establishes its MongoDB connection before starting to listen for requests. If the database connection is missing or unavailable, startup fails with an error.
 
-## API Endpoints
+## 7. API Endpoints
 
-Base URL: `http://localhost:5000/api`
+Base URL:
 
-| Method | Endpoint | Purpose |
+```text
+http://localhost:5000/api
+```
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Server and database health |
-| GET | `/tasks` | List tasks with filtering, search, sorting, and pagination |
-| GET | `/tasks/stats` | Dashboard statistics |
+| GET | `/health` | Check server and database health |
+| GET | `/tasks` | Retrieve tasks with search, filtering, sorting, and pagination |
+| GET | `/tasks/stats` | Retrieve dashboard statistics |
 | POST | `/tasks` | Create a task |
 | GET | `/tasks/:id` | Retrieve a specific task |
 | PUT | `/tasks/:id` | Update a task |
 | PATCH | `/tasks/:id/status` | Update task status |
 | DELETE | `/tasks/:id` | Delete a task |
 
-See [`docs/API.md`](docs/API.md) for query parameters, validation rules, and error responses.
+For query parameters, validation rules, and error responses, see [`docs/API.md`](docs/API.md).
 
-## Testing and Verification
+## 8. Testing and Verification
 
 Run the complete automated test suite from the project root:
 
@@ -202,131 +233,128 @@ Run the complete automated test suite from the project root:
 npm test
 ```
 
-The test suite includes frontend and backend tests.
-
-### Automated Test Results
-
-Latest recorded verification:
-
-| Test Suite | Passed |
-|---|---:|
-| Server tests | 25 |
-| Client tests | 3 |
-| **Total** | **28** |
-
-All 28 tests passed in the recorded verification run.
-
-### Backend Integration Testing
-
-The backend integration tests use `mongodb-memory-server` to create a disposable MongoDB instance.
-
-Coverage includes:
-
-- Task creation and persistence.
-- Task retrieval, updating, and deletion.
-- Search and combined filters.
-- Priority and due-date sorting.
-- Pagination.
-- Dashboard statistics.
-- Database health reporting.
-
-The integration test database is separate from the configured production or development MongoDB database.
-
-### Production Build
-
-Build the frontend:
+Build the frontend for production:
 
 ```bash
 npm run build
 ```
 
-The latest recorded frontend production build completed successfully.
+### Latest Recorded Verification
 
-For detailed results and testing instructions, see [`docs/TESTING.md`](docs/TESTING.md).
+| Test Suite | Passed |
+|---|---:|
+| Backend tests | 25 |
+| Frontend tests | 3 |
+| **Total** | **28** |
 
-## Environment and Security
+The latest recorded verification completed with 28 passing tests and no test failures. The frontend production build also completed successfully.
 
-- Real environment files and database credentials must not be committed.
-- MongoDB Atlas network access should be configured appropriately.
-- Security headers are configured through Helmet.
-- CORS uses explicit origin configuration.
-- API request validation helps prevent invalid input and mass assignment.
-- Production configuration requires an explicitly configured client origin.
-- TaskFlow is currently a single-user application and does not implement authentication or individual user ownership.
+### Testing Coverage
 
-## Screenshots and Demo
+The automated tests cover:
 
-Add screenshots captured from the actual running application in `docs/screenshots/`.
+- API health reporting.
+- Task creation, retrieval, updating, and deletion.
+- Input validation and error handling.
+- Search and combined filters.
+- Sorting and pagination.
+- Dashboard statistics.
+- Database health reporting.
+- MongoDB persistence using a disposable in-memory database.
+- Frontend utility behaviour.
+
+The database integration tests use `mongodb-memory-server` and do not require access to the application's configured production database.
+
+See [`docs/TESTING.md`](docs/TESTING.md) for detailed test instructions and results.
+
+## 9. Screenshots and Demo
+
+Screenshots should be captured from the actual running application and stored in `docs/screenshots/`.
 
 Suggested screenshots:
 
-1. Main dashboard.
-2. Task creation and editing modal.
-3. Task cards and status management.
-4. Search, filters, and sorting.
-5. Productivity chart and task statistics.
+- Main dashboard.
+- Task creation and editing.
+- Task cards and status management.
+- Search and filtering.
+- Productivity chart and task statistics.
 
-**Live Demo:** Add deployed application URL here.
+**Live Demo:** Not yet published.
 
-**GitHub Repository:** [KavyaD11/TaskFlow](https://github.com/KavyaD11/TaskFlow)
+**GitHub Repository:** https://github.com/KavyaD11/TaskFlow
 
-## AI-Assisted Development Experience — Code0
+## 10. AI-Assisted Development Experience — Code0
 
-Code0 was used as an AI development assistant during the development and improvement of TaskFlow.
+Code0, used through Visual Studio Code, assisted with codebase analysis, implementation improvements, debugging, testing, and release verification.
 
-It supported codebase analysis, implementation improvements, debugging, testing, and release verification.
-
-The following activities document the main areas of assistance:
+The following activities describe the areas in which Code0 contributed to TaskFlow development. The detailed activity record is maintained in [`docs/CODE0_USAGE.md`](docs/CODE0_USAGE.md).
 
 ### Activity 1: Codebase Analysis and Architecture Review
 
-- **Task:** Understand the existing application structure and identify improvement opportunities.
+- **Task:** Understand the existing application structure and identify areas for improvement.
 - **Code0 Assistance:** Analysed frontend components, backend routes, database models, and existing workflows.
-- **Independent Verification:** Reviewed the actual project structure and checked the identified API routes and components.
-- **Outcome:** Established an understanding of the application architecture and identified areas for improvement.
+- **Independent Verification:** Reviewed the relevant source files and checked the identified API routes and components.
+- **Outcome:** Established a clearer understanding of the existing architecture and identified improvement areas.
 
 ### Activity 2: Frontend Usability and Correctness
 
-- **Task:** Improve category filtering, due-date consistency, and dialog accessibility.
-- **Code0 Assistance:** Helped implement responsive category filtering, UTC date handling, and dialog focus management.
-- **Independent Verification:** Reviewed the modified components and ran the available frontend tests.
-- **Outcome:** Improved frontend correctness and accessibility behaviour.
+- **Task:** Improve category filtering, due-date handling, and dialog behaviour.
+- **Code0 Assistance:** Assisted with responsive category filtering, consistent UTC date handling, and dialog focus management.
+- **Independent Verification:** Inspected the affected frontend code and ran the available client tests.
+- **Outcome:** Improved frontend correctness and usability.
 
 ### Activity 3: Database Health and Integration Testing
 
-- **Task:** Improve database health reporting and verify persistence.
-- **Code0 Assistance:** Helped implement database-aware health reporting and MongoDB integration tests using a disposable in-memory database.
-- **Independent Verification:** Ran the test suite and reviewed CRUD, filtering, sorting, pagination, and statistics test cases.
+- **Task:** Improve database health reporting and verify backend persistence.
+- **Code0 Assistance:** Assisted with database-aware health reporting and integration tests using a disposable MongoDB instance.
+- **Independent Verification:** Reviewed the test setup and executed the test suite covering CRUD operations, filters, sorting, pagination, and statistics.
 - **Outcome:** Added automated database-backed integration coverage.
 
 ### Activity 4: Backend Security and Configuration
 
 - **Task:** Improve backend security configuration and request validation.
-- **Code0 Assistance:** Helped configure security headers, CORS validation, production environment requirements, and stricter query parameter validation.
-- **Independent Verification:** Inspected the configuration and middleware and executed the server tests.
-- **Outcome:** Improved backend request handling and security configuration.
+- **Code0 Assistance:** Assisted with security headers, explicit-origin CORS configuration, production environment requirements, and query parameter validation.
+- **Independent Verification:** Reviewed the middleware and configuration changes and ran the backend tests.
+- **Outcome:** Improved backend configuration and request handling.
 
 ### Activity 5: Release Verification
 
 - **Task:** Verify the application before submission.
-- **Code0 Assistance:** Ran the frontend production build, complete automated test suite, and source-level frontend/backend integration checks.
-- **Independent Verification:** Reviewed build output, test results, Git changes, and remaining dependency advisories.
-- **Outcome:** Verified a successful production build and 28 passing automated tests, while identifying outstanding manual testing and security-review items.
+- **Code0 Assistance:** Assisted with production build verification, automated testing, and frontend/backend integration review.
+- **Independent Verification:** Examined build output, test results, Git changes, and outstanding dependency advisories.
+- **Outcome:** Verified a successful production build and 28 passing automated tests in the latest recorded run.
 
-See [`docs/CODE0_USAGE.md`](docs/CODE0_USAGE.md) for the detailed activity record.
+## 11. Security and Known Limitations
 
-## Known Limitations and Future Improvements
-
-- Authentication and multi-user roles are not implemented.
-- Tasks are not separated by user ownership.
+- TaskFlow is currently a single-user application.
+- Authentication and multi-user access control are not implemented.
+- Tasks do not have individual user ownership.
 - Recurring tasks and push notifications are not supported.
-- Analytics are based on current task records.
+- Analytics are based on the current task records.
 - Browser-level end-to-end and accessibility testing can be expanded.
-- Frontend bundle code-splitting can be explored to reduce the production JavaScript chunk size.
-- The dependency audit identified MongoDB driver advisories in the current Mongoose dependency tree. A compatible remediation requires separate dependency migration and testing.
+- The frontend production build reports a large JavaScript chunk warning.
+- The dependency audit identified MongoDB driver advisories in the current Mongoose 8 dependency tree. These remain subject to a separately tested dependency migration.
 
-## License
+Security configuration includes HTTP security headers, explicit-origin CORS configuration, request validation, and environment-based production settings.
 
-Created as a practical software development assessment project for Frigga Cloud Labs.
+## 12. Future Improvements
 
-**Developed by Kavya Dhawale**
+Potential enhancements include:
+
+- User authentication and individual task ownership.
+- Recurring tasks and reminders.
+- More detailed productivity analytics.
+- Expanded browser-level and accessibility testing.
+- Frontend bundle optimization.
+
+## 13. Author
+
+**Kavya Dhawale**
+
+GitHub: [KavyaD11](https://github.com/KavyaD11)
+
+Project: **TaskFlow — Smart Task Manager**
+
+---
+
+*Developed as part of the Software Developer Intern (MERN Stack) practical assignment for Frigga Cloud Labs.*
