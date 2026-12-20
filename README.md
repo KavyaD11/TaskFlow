@@ -328,6 +328,24 @@ Security configuration includes HTTP security headers, explicit-origin CORS, req
 - Expanded browser-level and accessibility testing.
 - Frontend bundle optimization.
 
+## AI Development Experience – Code0
+
+I used the Code0 VS Code extension during the development of TaskFlow to assist with implementation, debugging, testing, and code quality improvements.
+
+### Code0 Development Activities
+
+| Activity | How Code0 Helped | Independent Verification & Outcome |
+|---|---|---|
+| Frontend improvements | Assisted with responsive category filtering, date handling, and dialog accessibility. | Verified frontend behaviour through application testing. |
+| Backend API improvements | Assisted with API validation, error handling, and health-check implementation. | Reviewed API responses and tested backend endpoints. |
+| MongoDB integration | Assisted with database integration and CRUD operations. | Ran MongoDB integration tests to verify data persistence and operations. |
+| Security improvements | Assisted with Helmet configuration, CORS restrictions, and query validation. | Reviewed the configuration and verified security-related tests. |
+| Testing and debugging | Assisted with identifying issues and improving test coverage. | Ran the test suite successfully: 28 tests passed, and verified the production build. |
+
+### My Learning and Verification
+
+Code0 served as a development assistant throughout the project. I independently reviewed the suggested changes, checked implementation details, tested application workflows, and verified the final build. I made sure I understood the implemented functionality rather than relying blindly on AI-generated code.
+
 ## 13. Author
 
 **Kavya Dhawale**
