@@ -133,21 +133,42 @@ export function buildTaskFilter(query = {}) {
   return filter;
 }
 
-export const getTasks = asyncHandler(async (req, res) => {
-  const { sort = "newest", page = "1", limit = "100" } = req.query;
-  const filter = buildTaskFilter(req.query);
+function parsePositiveInteger(value, name) {
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+    throw createHttpError(400, `${name} must be a positive integer.`);
+  }
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed)) {
+    throw createHttpError(400, `${name} must be a safe positive integer.`);
+  }
+  return parsed;
+}
 
-  const sortKey = typeof sort === "string" && ALLOWED_SORTS.has(sort) ? sort : "newest";
-  const parsedLimit = Number.parseInt(limit, 10);
-  const parsedPage = Number.parseInt(page, 10);
-  const safeLimit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 100 : parsedLimit, 1), 100);
-  const safePage = Math.max(Number.isNaN(parsedPage) ? 1 : parsedPage, 1);
-  const skip = (safePage - 1) * safeLimit;
+export function parseTaskListOptions(query = {}) {
+  const sort = query.sort === undefined ? "newest" : query.sort;
+  if (typeof sort !== "string" || !ALLOWED_SORTS.has(sort)) {
+    throw createHttpError(400, `Invalid sort. Allowed values: ${[...ALLOWED_SORTS].join(", ")}.`);
+  }
+
+  const page = parsePositiveInteger(query.page === undefined ? "1" : query.page, "page");
+  const limit = parsePositiveInteger(query.limit === undefined ? "100" : query.limit, "limit");
+  const safeLimit = Math.min(limit, 100);
+  const skip = (page - 1) * safeLimit;
+  if (!Number.isSafeInteger(skip)) {
+    throw createHttpError(400, "page is too large.");
+  }
+
+  return { sort, page, limit: safeLimit, skip };
+}
+
+export const getTasks = asyncHandler(async (req, res) => {
+  const filter = buildTaskFilter(req.query);
+  const { sort, page, limit, skip } = parseTaskListOptions(req.query);
 
   let tasks;
   let total;
 
-  if (sortKey === "priority") {
+  if (sort === "priority") {
     const [result] = await Task.aggregate([
       { $match: filter },
       {
@@ -169,7 +190,7 @@ export const getTasks = asyncHandler(async (req, res) => {
         $facet: {
           data: [
             { $skip: skip },
-            { $limit: safeLimit },
+            { $limit: limit },
             { $project: { priorityRank: 0 } }
           ],
           meta: [{ $count: "total" }]
@@ -178,7 +199,7 @@ export const getTasks = asyncHandler(async (req, res) => {
     ]);
     tasks = result?.data || [];
     total = result?.meta?.[0]?.total || 0;
-  } else if (sortKey === "dueDate") {
+  } else if (sort === "dueDate") {
     const [result] = await Task.aggregate([
       { $match: filter },
       {
@@ -193,7 +214,7 @@ export const getTasks = asyncHandler(async (req, res) => {
         $facet: {
           data: [
             { $skip: skip },
-            { $limit: safeLimit },
+            { $limit: limit },
             { $project: { missingDueDate: 0 } }
           ],
           meta: [{ $count: "total" }]
@@ -203,9 +224,9 @@ export const getTasks = asyncHandler(async (req, res) => {
     tasks = result?.data || [];
     total = result?.meta?.[0]?.total || 0;
   } else {
-    const sortSpec = sortKey === "oldest" ? { createdAt: 1 } : { createdAt: -1 };
+    const sortSpec = sort === "oldest" ? { createdAt: 1 } : { createdAt: -1 };
     [tasks, total] = await Promise.all([
-      Task.find(filter).sort(sortSpec).skip(skip).limit(safeLimit),
+      Task.find(filter).sort(sortSpec).skip(skip).limit(limit),
       Task.countDocuments(filter)
     ]);
   }
@@ -215,9 +236,9 @@ export const getTasks = asyncHandler(async (req, res) => {
     data: tasks,
     pagination: {
       total,
-      page: safePage,
-      limit: safeLimit,
-      totalPages: Math.ceil(total / safeLimit)
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit)
     }
   });
 });

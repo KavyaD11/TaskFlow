@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 
 const MAX_TAGS = 10;
 const MAX_TAG_LENGTH = 24;
@@ -24,6 +25,7 @@ export default function TaskModal({ task, onClose, onSave }) {
   const [form, setForm] = useState(empty);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const dialogRef = useDialogFocus(true);
 
   useEffect(() => {
     setError("");
@@ -115,10 +117,12 @@ export default function TaskModal({ task, onClose, onSave }) {
       }}
     >
       <form
+        ref={dialogRef}
         className="modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-modal-title"
+        tabIndex={-1}
         onSubmit={submit}
       >
         <div className="modal-head">
@@ -142,7 +146,7 @@ export default function TaskModal({ task, onClose, onSave }) {
         <label>
           Task title
           <input
-            autoFocus
+            data-dialog-initial-focus
             maxLength={100}
             required
             minLength={2}

@@ -7,9 +7,11 @@ import {
   escapeRegex,
   getUtcStartOfToday,
   normalizeTags,
+  parseTaskListOptions,
   pickTaskFields
 } from "../controllers/taskController.js";
 import { errorHandler } from "../middleware/errorHandler.js";
+import { getAllowedOrigins } from "../app.js";
 
 function createMockRes() {
   return {
@@ -26,10 +28,10 @@ function createMockRes() {
   };
 }
 
-test("GET /api/health returns timestamp and healthy status", async () => {
+test("GET /api/health returns 503 when database connectivity is unavailable", async () => {
   const response = await request(app).get("/api/health");
-  assert.equal(response.status, 200);
-  assert.equal(response.body.success, true);
+  assert.equal(response.status, 503);
+  assert.equal(response.body.success, false);
   assert.ok(!Number.isNaN(Date.parse(response.body.timestamp)));
 });
 
@@ -89,6 +91,65 @@ test("GET /api/tasks rejects invalid filters and operator injection with 400", a
   const injectionAttempt = await request(app).get("/api/tasks?status[$ne]=Completed");
   assert.equal(injectionAttempt.status, 400);
   assert.equal(injectionAttempt.body.success, false);
+});
+
+test("GET /api/tasks rejects invalid sort, page, and limit values", async () => {
+  const responses = await Promise.all([
+    request(app).get("/api/tasks?sort=unknown"),
+    request(app).get("/api/tasks?sort=newest&sort=oldest"),
+    request(app).get("/api/tasks?page=0"),
+    request(app).get("/api/tasks?page=1.5"),
+    request(app).get("/api/tasks?limit=0"),
+    request(app).get("/api/tasks?limit=1abc")
+  ]);
+  for (const response of responses) {
+    assert.equal(response.status, 400);
+    assert.equal(response.body.success, false);
+  }
+});
+
+test("task list options keep valid defaults and clamp limit to 100", () => {
+  assert.deepEqual(parseTaskListOptions({}), {
+    sort: "newest",
+    page: 1,
+    limit: 100,
+    skip: 0
+  });
+  assert.deepEqual(parseTaskListOptions({ sort: "priority", page: "3", limit: "150" }), {
+    sort: "priority",
+    page: 3,
+    limit: 100,
+    skip: 200
+  });
+  assert.throws(() => parseTaskListOptions({ page: "9007199254740991" }), /too large/i);
+});
+
+test("CORS only allows configured origins and Helmet adds security headers", async () => {
+  const allowed = await request(app)
+    .get("/api/health")
+    .set("Origin", "http://localhost:5173");
+  assert.equal(allowed.headers["access-control-allow-origin"], "http://localhost:5173");
+  assert.equal(allowed.headers["x-content-type-options"], "nosniff");
+
+  const rejected = await request(app)
+    .get("/api/health")
+    .set("Origin", "https://untrusted.example");
+  assert.equal(rejected.headers["access-control-allow-origin"], undefined);
+});
+
+test("CLIENT_URL requires explicit valid production origins", () => {
+  assert.throws(
+    () => getAllowedOrigins({ clientUrl: "", nodeEnv: "production" }),
+    /CLIENT_URL must be configured/i
+  );
+  assert.deepEqual(
+    getAllowedOrigins({ clientUrl: "https://tasks.example, http://localhost:5173/" }),
+    ["https://tasks.example", "http://localhost:5173"]
+  );
+  assert.throws(
+    () => getAllowedOrigins({ clientUrl: "https://tasks.example/path" }),
+    /origin URLs only/i
+  );
 });
 
 test("escapeRegex escapes special regular expression characters", () => {

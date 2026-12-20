@@ -1,5 +1,6 @@
 import { CalendarDays, Check, Circle, Clock3, Pencil, Tag, Trash2 } from "lucide-react";
-import { format, isBefore, isToday, isValid, parseISO, startOfDay } from "date-fns";
+import { format, isValid, parseISO } from "date-fns";
+import { getDueDateStatus } from "../utils/dueDate";
 
 const STATUS_CYCLE = {
   Todo: "In Progress",
@@ -13,19 +14,16 @@ function parseDueDate(value) {
   return isValid(date) ? date : null;
 }
 
-function dueLabel(date) {
+function dueLabel(date, isDueToday) {
   if (!date) return "No due date";
-  if (isToday(date)) return "Due today";
+  if (isDueToday) return "Due today";
   return format(date, "MMM d, yyyy");
 }
 
 export default function TaskCard({ task, onEdit, onDelete, onStatus }) {
   const parsedDue = parseDueDate(task.dueDate);
-  const overdue = Boolean(
-    parsedDue &&
-    task.status !== "Completed" &&
-    isBefore(startOfDay(parsedDue), startOfDay(new Date()))
-  );
+  const dueDateStatus = getDueDateStatus(task.dueDate);
+  const overdue = task.status !== "Completed" && dueDateStatus.isOverdue;
   const isComplete = task.status === "Completed";
   const nextCycleStatus = STATUS_CYCLE[task.status] || "In Progress";
   const tags = Array.isArray(task.tags) ? task.tags.filter(Boolean) : [];
@@ -72,7 +70,7 @@ export default function TaskCard({ task, onEdit, onDelete, onStatus }) {
           </span>
           <span className="category-label">{task.category}</span>
           <span className={`due-label ${overdue ? "overdue" : ""}`}>
-            <CalendarDays size={13} />{dueLabel(parsedDue)}{overdue ? " (Overdue)" : ""}
+            <CalendarDays size={13} />{dueLabel(parsedDue, dueDateStatus.isDueToday)}{overdue ? " (Overdue)" : ""}
           </span>
           <button
             type="button"
