@@ -3,7 +3,7 @@
 All endpoints are prefixed with `/api`.
 
 ## Health
-- `GET /health` — returns service status (`success`, `message`, ISO `timestamp`).
+- `GET /health` — pings MongoDB and returns service readiness (`success`, `message`, ISO `timestamp`). Returns `200` only when MongoDB responds; returns `503` with a generic unavailable message when disconnected or unreachable.
 
 ## Tasks
 - `GET /tasks` — list tasks with optional query parameters:
@@ -13,8 +13,9 @@ All endpoints are prefixed with `/api`.
   - `category` — exact filter (`Work`, `Study`, `Personal`, `Other`).
   - `sort` — `newest` (default), `oldest`, `dueDate` (earliest first, tasks without a due date last), `priority` (`High` → `Medium` → `Low`).
   - `page` — positive integer (default `1`).
-  - `limit` — integer clamped to `1..100` (default `100`; the frontend requests `20` per page).
+  - `limit` — positive integer clamped to a maximum of `100` (default `100`; the frontend requests `20` per page).
   - Response includes `pagination: { total, page, limit, totalPages }`.
+  - Invalid, repeated, zero, negative, fractional, or unsafe `sort`, `page`, or `limit` values return `400`; values above the limit maximum are clamped to `100`.
 - `POST /tasks` — create a task. Only allowed fields are accepted (`title`, `description`, `category`, `priority`, `status`, `dueDate`, `tags`).
 - `GET /tasks/:id` — retrieve one task. Invalid ObjectIds return `400`.
 - `PUT /tasks/:id` — update allowed task fields. Empty or disallowed-only payloads return `400`.
@@ -37,3 +38,8 @@ Responses use JSON with a `success` boolean and an explanatory `message`.
 - `409` — duplicate key conflict.
 - `413` — request payload exceeds 1 MB.
 - `500` — unexpected server error (generic message in `production`).
+
+## Deployment and security notes
+- The API applies Helmet security headers, limits JSON request bodies to 1 MB, and allows browser origins listed in the comma-separated `CLIENT_URL` setting. `CLIENT_URL` must contain origin URLs only (scheme and host, optional port), not paths or wildcards. Production startup requires an explicit `CLIENT_URL`.
+- The server binds to `127.0.0.1` by default. Set `HOST=0.0.0.0` only when a container or deployment environment needs external network access; set `CLIENT_URL` to the exact frontend origin.
+- Task endpoints do not authenticate callers or enforce user ownership. CORS is not authorization. Do not expose private task data to the public internet until authentication and per-user access control are implemented.

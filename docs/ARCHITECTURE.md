@@ -10,6 +10,8 @@ The application uses a React single-page frontend and an Express REST API.
 
 MongoDB is the persistent source of truth. The browser does not use localStorage as a replacement database.
 
+The health endpoint reports both API availability and MongoDB connectivity. The automated API integration suite starts its own `mongodb-memory-server` instance, so test data is isolated from any configured development or production database.
+
 ## Request flow
 
 ```text

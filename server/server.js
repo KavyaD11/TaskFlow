@@ -3,6 +3,7 @@ import app from "./app.js";
 import { connectDB, disconnectDB } from "./config/db.js";
 
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || "127.0.0.1";
 let server;
 
 async function shutdown(signal) {
@@ -16,7 +17,7 @@ async function shutdown(signal) {
 
 try {
   await connectDB();
-  server = app.listen(PORT, () => console.log(`TaskFlow API running at http://localhost:${PORT}`));
+  server = app.listen(PORT, HOST, () => console.log(`TaskFlow API running at http://${HOST}:${PORT}`));
   process.on("SIGINT", () => { void shutdown("SIGINT"); });
   process.on("SIGTERM", () => { void shutdown("SIGTERM"); });
 } catch (error) {

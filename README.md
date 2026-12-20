@@ -15,7 +15,7 @@ TaskFlow is a single-user task management application built with the MERN stack.
 - Server-backed pagination (20 tasks per page in the dashboard UI).
 - Productivity progress visualization (donut chart with empty-state handling).
 - Notifications popover showing overdue/in-progress summary and a Help & Tips modal.
-- Responsive desktop, tablet and mobile layout with keyboard-accessible modals (`Escape` to close).
+- Responsive desktop, tablet and mobile layout with keyboard-accessible dialogs (`Escape` to close, focus managed and restored).
 - API validation, mass-assignment protection, JSON error handling and loading/empty states.
 
 ## Technology
@@ -24,7 +24,7 @@ TaskFlow is a single-user task management application built with the MERN stack.
 - Express.js and Node.js
 - React.js and Vite
 - Axios, Lucide React, Recharts and date-fns
-- Node.js built-in test runner and Supertest
+- Node.js built-in test runner, Supertest and `mongodb-memory-server` for isolated API integration tests
 
 ## Architecture
 
@@ -33,16 +33,19 @@ TaskFlow/
 ├── client/                 # React + Vite frontend
 │   └── src/
 │       ├── components/     # Reusable UI components (TaskCard, TaskModal)
+│       ├── hooks/          # Shared dialog focus management
 │       ├── services/       # Axios API client
+│       ├── utils/          # UTC due-date helpers
 │       ├── App.jsx         # Main dashboard and workflows
 │       └── styles.css
 ├── server/                 # Express backend
 │   ├── config/             # Database connection
-│   ├── controllers/        # Request handlers and validation helpers
-│   ├── middleware/         # Error handling
+│   ├── controllers/        # Task and database-health handlers, validation helpers
+│   ├── middleware/         # Security and error handling
 │   ├── models/             # Mongoose schemas and shared constants
 │   ├── routes/             # REST endpoints
-│   ├── test/               # API validation and unit tests
+│   ├── test/               # API unit and database integration tests
+│   ├── testHelpers/        # Isolated in-memory database lifecycle
 │   ├── utils/              # Async handler wrapper
 │   └── server.js
 ├── docs/
@@ -51,7 +54,7 @@ TaskFlow/
 
 ## Prerequisites
 
-- Node.js 20.19+ or 22.12+
+- Node.js 22.12+ or 24+
 - npm
 - MongoDB Atlas account or a local MongoDB server
 - Git
@@ -76,6 +79,7 @@ TaskFlow/
    ```env
    MONGODB_URI=your_mongodb_connection_string
    PORT=5000
+   HOST=127.0.0.1
    CLIENT_URL=http://localhost:5173
    NODE_ENV=development
    ```
@@ -115,15 +119,13 @@ See [`docs/API.md`](docs/API.md) for full query parameter, validation and error 
 
 ## Testing
 
-Run backend tests:
+Run the complete test suite:
 
 ```bash
 npm test
 ```
 
-The automated tests (15/15 passing as of 2026-12-20) verify health checks, JSON 404s, malformed JSON handling, ObjectId validation, status validation, filter/operator-injection rejection, mass-assignment stripping, regex escaping, tag normalization, overdue UTC date logic, and error handler formatting. They do **not** require a database connection.
-
-CRUD, aggregation sorting, pagination and database persistence **must** be verified manually against a configured MongoDB instance before submission. See [`docs/TESTING.md`](docs/TESTING.md) for exact test results, environment notes, the Windows Application Control build note, and dependency audit details.
+This runs the server and client tests. The automated tests verify API validation, database-backed CRUD/query behavior against an isolated in-memory MongoDB, security headers and CORS behavior, and UTC due-date calculations. They do not use your configured application database. See [`docs/TESTING.md`](docs/TESTING.md) for coverage and environment notes.
 
 Build the frontend:
 
@@ -133,10 +135,12 @@ npm run build
 
 ## Environment and security
 
-- Never commit `server/.env` or `client/.env` (both are in `.gitignore`).
+- Never commit environment files such as `server/.env`, `server/.env.production` or `client/.env`; `.gitignore` excludes these while keeping `.env.example` templates trackable.
 - Use your own MongoDB credentials.
 - Restrict MongoDB Atlas network access appropriately.
-- This first version is a single-user task manager and does not implement authentication or multi-user access control.
+- The API allows only configured browser origins and applies Helmet security headers. CORS is not authentication.
+- The server binds to `127.0.0.1` by default. Set `HOST=0.0.0.0` only when your container or hosting environment requires network access, and configure `CLIENT_URL` to the exact frontend origin. Production requires an explicit `CLIENT_URL`.
+- This first version is a single-user task manager and does not implement authentication or multi-user access control. Do not expose private task data publicly until authentication and per-user authorization are implemented.
 
 ## Screenshots / demo
 
@@ -151,8 +155,8 @@ Frigga's assessment specifically requires Code0 usage. Record 3–5 genuine acti
 - No authentication or multi-user roles.
 - No recurring tasks or push notifications.
 - Analytics are based on current task records.
-- Automated database integration tests are not included; live MongoDB testing requires your own connection string.
-- `npm audit --prefix server` reports transitive `mongodb` advisories in `mongoose@8.x` that require a breaking upgrade to `mongoose@9.x` (see `docs/TESTING.md`).
+- Integration tests use `mongodb-memory-server` and may download a MongoDB binary on the first run; they do not require your own MongoDB connection string.
+- `npm audit --prefix server` reports transitive MongoDB driver advisories through `mongoose@8.x`; the currently suggested upgrade to Mongoose 9 is a breaking major change and has not been applied (see `docs/TESTING.md`).
 
 ## License
 

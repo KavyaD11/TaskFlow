@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { taskApi } from "./services/api";
 import TaskCard from "./components/TaskCard";
 import TaskModal from "./components/TaskModal";
+import { useDialogFocus } from "./hooks/useDialogFocus";
 
 const PAGE_LIMIT = 20;
 const initialStats = { total: 0, completed: 0, todo: 0, inProgress: 0, overdue: 0, completionRate: 0 };
@@ -52,6 +53,7 @@ export default function App() {
   const toastTimerRef = useRef(null);
   const requestIdRef = useRef(0);
   const notifRef = useRef(null);
+  const helpDialogRef = useDialogFocus(helpOpen);
 
   const notify = useCallback((message) => {
     setToast(message);
@@ -420,6 +422,18 @@ export default function App() {
                     <option value="Completed">Completed</option>
                   </select>
                 </div>
+                <div className="filter-control category-filter">
+                  <select
+                    aria-label="Filter by category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    <option value="All categories">All categories</option>
+                    {CATEGORIES.map((item) => (
+                      <option key={item.name} value={item.name}>{item.name}</option>
+                    ))}
+                  </select>
+                </div>
                 <div className="filter-control priority-filter">
                   <SlidersHorizontal size={15} />
                   <select aria-label="Filter by priority" value={priority} onChange={(e) => setPriority(e.target.value)}>
@@ -587,11 +601,18 @@ export default function App() {
       )}
       {helpOpen && (
         <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setHelpOpen(false)}>
-          <div className="modal help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+          <div
+            ref={helpDialogRef}
+            className="modal help-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="help-modal-title"
+            tabIndex={-1}
+          >
             <div className="modal-head">
               <div>
                 <span className="eyebrow">QUICK GUIDE</span>
-                <h2 id="help-modal-title">Help &amp; Tips</h2>
+                <h2 id="help-modal-title" data-dialog-initial-focus tabIndex={-1}>Help &amp; Tips</h2>
               </div>
               <button type="button" className="icon-btn" aria-label="Close help modal" onClick={() => setHelpOpen(false)}>
                 <X size={19} />
